@@ -5,6 +5,7 @@ export default defineConfig({
     index: 'src/index.ts',
     headless: 'src/headless.ts',
     react: 'src/react/index.ts',
+    export: 'src/export.ts',
   },
   format: 'esm',
   platform: 'browser',

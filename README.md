@@ -41,6 +41,7 @@ Readers can now select text to highlight it, add a note, or click a highlight to
 - **Persistent.** Uses `localStorage` out of the box. Plug in your own storage adapter to save to a backend.
 - **Accessible.** Keyboard shortcuts for the toolbar and for moving between annotations, with screen-reader announcements.
 - **Small.** About 15 kB min+gzip with the UI, 6 kB headless. One dependency (`@floating-ui/dom`).
+- **Exportable.** Filter annotations by date and export them — quote, note and timestamps intact — to Markdown, EPUB, TXT, PDF or HTML, via the opt-in [`penciled/export`](https://www.penciled.org/guides/export/) entry.
 
 ## Browser extension
 
@@ -89,6 +90,22 @@ annotator.on('select', (context) => {
   // Show your own UI for the selected text or annotation.
 });
 ```
+
+## Export
+
+`penciled/export` filters annotations by date and exports them to Markdown, EPUB, TXT, PDF or HTML, keeping the quote, note and timestamps. A date-only range selects a whole day; one call exports everything in a period.
+
+```ts
+import { exportAnnotations } from 'penciled/export';
+
+const { data, filename, mimeType } = exportAnnotations(annotations, {
+  format: 'markdown',
+  from: '2026-12-06',
+  to: '2026-12-06',
+});
+```
+
+See [Exporting annotations](https://www.penciled.org/guides/export/).
 
 ## Browser support
 

@@ -1,0 +1,90 @@
+---
+title: Exporting annotations
+metaTitle: 'Export annotations to Markdown, EPUB, PDF, TXT or HTML'
+description: 'Filter penciled annotations by date and export them — with the quote, note and timestamps — to Markdown, EPUB, TXT, PDF or HTML, all from the penciled/export entry point.'
+---
+
+Every annotation records when it was created and last updated. The `penciled/export` entry point
+turns those annotations into documents you can archive, review or share, filtered by date.
+
+It's a separate, opt-in entry so the core bundle stays small. It has no runtime dependencies and is
+SSR-safe.
+
+```ts
+import { exportAnnotations } from 'penciled/export';
+
+const { data, filename, mimeType, count } = exportAnnotations(annotations, {
+  format: 'markdown',
+  from: '2026-12-06',
+  to: '2026-12-06',
+});
+```
+
+## Filtering by time
+
+Annotations carry an ISO `createdAt` timestamp. Pass `from` and/or `to` to keep only those created
+within the range. Both bounds are inclusive.
+
+A date-only string (`YYYY-MM-DD`) is widened to the whole local day, so a single-day range selects
+every annotation created that day regardless of the time of day:
+
+```ts
+import { filterByDay, filterByRange, groupByDay } from 'penciled/export';
+
+filterByDay(annotations, '2026-12-06');
+filterByRange(annotations, { from: '2026-12-01', to: '2026-12-07' });
+groupByDay(annotations); // Map<day, Annotation[]>
+```
+
+A `Date` or a full ISO timestamp is a precise instant and is compared as-is.
+
+## Formats
+
+`exportAnnotations` returns the content, a suggested `filename`, its `mimeType` and the `count` of
+annotations included.
+
+| `format` | `data` type | MIME type |
+| --- | --- | --- |
+| `'markdown'` | `string` | `text/markdown` |
+| `'epub'` | `Uint8Array` | `application/epub+zip` |
+| `'txt'` | `string` | `text/plain` |
+| `'pdf'` | `Uint8Array` | `application/pdf` |
+| `'html'` | `string` | `text/html` |
+
+Text formats return a string; `epub` and `pdf` return a `Uint8Array` you can write to a file or
+wrap in a `Blob`.
+
+Annotations are grouped by the day each was created. Each entry shows the highlighted quote, its
+note (where present) and its creation/update timestamps. To omit any of these, set
+`includeQuote`, `includeNote` or `includeTime` to `false`.
+
+## Writing the file
+
+In the browser, turn a binary result into a download:
+
+```ts
+const { data, filename, mimeType } = exportAnnotations(annotations, { format: 'pdf' });
+const url = URL.createObjectURL(new Blob([data], { type: mimeType }));
+const a = document.createElement('a');
+a.href = url;
+a.download = filename;
+a.click();
+URL.revokeObjectURL(url);
+```
+
+For the text formats, `data` is a string, so the same pattern works with `new Blob([data], …)`.
+
+## Individual formatters
+
+Each format is also available on its own, in case you want to filter or group first:
+
+```ts
+import { toMarkdown, toEpub, toPdf } from 'penciled/export';
+
+toMarkdown(annotations, { format: 'markdown', title: 'My Reading Notes' });
+toEpub(annotations, { format: 'epub', author: 'Ada' });
+toPdf(annotations, { format: 'pdf' });
+```
+
+The PDF renders with a standard CJK font, so Chinese and other CJK text displays without the font
+being embedded.
