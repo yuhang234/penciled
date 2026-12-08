@@ -54,6 +54,10 @@
       "types": "./dist/react.d.ts",
       "default": "./dist/react.js"
     },
+    "./export": {
+      "types": "./dist/export.d.ts",
+      "default": "./dist/export.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
@@ -96,6 +100,13 @@
       "path": "dist/styles.css",
       "limit": "3 kB",
       "rolldown": false,
+      "gzip": true
+    },
+    {
+      "name": "penciled/export",
+      "path": "dist/export.js",
+      "import": "*",
+      "limit": "12 kB",
       "gzip": true
     }
   ],

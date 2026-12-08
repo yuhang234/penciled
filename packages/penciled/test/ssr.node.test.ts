@@ -6,8 +6,10 @@ test('every entry imports without a DOM', async () => {
   const headless = await import('../src/headless.ts');
   const main = await import('../src/index.ts');
   await import('../src/react/index.ts');
+  const exporter = await import('../src/export.ts');
   expect(typeof headless.annotate).toBe('function');
   expect(typeof main.annotate).toBe('function');
+  expect(typeof exporter.exportAnnotations).toBe('function');
 });
 
 test('the W3C converters work on the server', async () => {
